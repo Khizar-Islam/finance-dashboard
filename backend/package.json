@@ -11,7 +11,8 @@
     "test:cors": "node scripts/cors-test.js",
     "test:proxy": "node scripts/trust-proxy-test.js",
     "test:ai-limit": "node scripts/ai-limit-test.js",
-    "test:gemini-model": "node scripts/gemini-model-test.js"
+    "test:gemini-model": "node scripts/gemini-model-test.js",
+    "test:gemini-fallback": "node scripts/gemini-fallback-test.js"
   },
   "keywords": [],
   "author": "",

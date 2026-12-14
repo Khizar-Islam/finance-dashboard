@@ -92,6 +92,7 @@ export default function DashboardClient({ userId }: { userId: string }) {
   const [summaryError, setSummaryError] = useState(false);
   const [insights, setInsights] = useState<Insight[] | null>(null);
   const [insightsError, setInsightsError] = useState(false);
+  const [insightsUnavailable, setInsightsUnavailable] = useState(false);
 
   function loadSummary() {
     const now = new Date();
@@ -112,6 +113,7 @@ export default function DashboardClient({ userId }: { userId: string }) {
     const now = new Date();
     const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     setInsightsError(false);
+    setInsightsUnavailable(false);
     setInsights(null);
 
     apiFetch(`/api/dashboard/insights?month=${month}`)
@@ -119,7 +121,11 @@ export default function DashboardClient({ userId }: { userId: string }) {
         if (!res.ok) throw new Error();
         return res.json();
       })
-      .then((data) => setInsights(data.insights))
+      .then((data) => {
+        // unavailable: true means Gemini failed, not that there is nothing to say.
+        setInsightsUnavailable(data.unavailable === true);
+        setInsights(Array.isArray(data.insights) ? data.insights : []);
+      })
       .catch(() => setInsightsError(true));
   }
 
@@ -232,6 +238,11 @@ export default function DashboardClient({ userId }: { userId: string }) {
         <p className="font-mono text-xs text-moss mb-3">AI INSIGHTS</p>
         {insightsError ? (
           <ErrorState message="Couldn't load AI insights." onRetry={loadInsights} />
+        ) : insightsUnavailable ? (
+          <ErrorState
+            message="AI insights are unavailable right now. Try again in a minute."
+            onRetry={loadInsights}
+          />
         ) : !insights ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Skeleton className="h-20" />

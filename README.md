@@ -23,7 +23,7 @@ A personal finance dashboard. Log your spending, set monthly budgets per categor
 ## Design decisions
 
 - **Own look.** A custom palette (ink, parchment, moss, marigold, brick) and a serif, sans and mono type mix, with a "ledger tape" receipt component, instead of a default dashboard theme.
-- **Safe AI fallback.** If Gemini fails, a transaction is filed under "Other" and insights come back empty, so the page never breaks.
+- **Safe AI fallback.** If Gemini is overloaded, the API retries once and then tries a fallback model. If that fails too, a transaction is filed under "Other" and the insights panel says AI is unavailable with a retry button, so the page never breaks.
 - **Validated input.** Zod schemas check every create and update request.
 - **Rate limits.** A general limit on the API and a tighter one on the AI insights route.
 - **Month handling.** Budget months are stored as UTC dates to avoid timezone mismatches.
@@ -62,6 +62,7 @@ The API on Render needs these environment variables (names are listed in `backen
 - `TRUST_PROXY_HOPS=3`, so rate limits count each visitor separately behind Cloudflare and Render's proxy.
 - `CORS_ORIGINS` (optional), extra comma-separated sites allowed to call the API.
 - `GEMINI_MODEL` (optional), the Gemini model used for categorization and insights; defaults to `gemini-3.8-flash`.
+- `GEMINI_FALLBACK_MODEL` (optional), the model tried when `GEMINI_MODEL` is overloaded, rate limited or times out; defaults to `gemini-3.5-flash-lite`.
 
 ## Known limits
 

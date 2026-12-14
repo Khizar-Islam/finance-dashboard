@@ -101,8 +101,9 @@ async function getInsights(req, res) {
     }
     const categoryBreakdown = Object.entries(categoryMap).map(([name, value]) => ({ name, value }));
 
-    const insights = await generateInsights({ totalSpent, prevTotal, categoryBreakdown });
-    res.json({ insights });
+    // unavailable: true means Gemini failed, as opposed to having nothing to say.
+    const { insights, unavailable } = await generateInsights({ totalSpent, prevTotal, categoryBreakdown });
+    res.json({ insights, unavailable });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to generate insights" });
